@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo.jpg') }}" />
+  <meta http-equiv="refresh" content="3600" />
+  <title>EPOCH — Biggest Headlines</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --ink: #1a1918;
+      --muted: #6f6a63;
+      --accent: #b34f32;
+      --border: #e7e2d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2.25rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 248, 244, 0.92);
+      position: sticky;
+      top: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 0.9rem; }
+    .brand-logo { width: 2rem; height: 2rem; object-fit: contain; }
+    .brand-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .header-meta {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn {
+      text-decoration: none;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 0.48rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .btn:hover { background: var(--accent); }
+    main { max-width: 1040px; margin: 0 auto; padding: 2.75rem 2rem 4rem; }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      margin: 0 0 0.5rem;
+      line-height: 1.05;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 1.5rem 0 2rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 720px) {
+      .compare-card { grid-template-columns: 1fr; }
+    }
+    .col-old { border-left: 2px solid var(--border); padding-left: 1rem; }
+    .col-new { border-left: 2px solid var(--accent); padding-left: 1rem; }
+    .tag {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .col-new .tag { color: var(--accent); }
+    .card-title { font-size: 0.98rem; font-weight: 500; margin: 0 0 0.3rem; }
+    .card-title a { color: var(--ink); text-decoration: none; }
+    .card-title a:hover { color: var(--accent); }
+    .card-summary { font-size: 0.85rem; color: #4a4640; margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="{{ url_for('static', filename='logo.jpg') }}" alt="" />
+      <a class="brand-name" href="/">EPOCH</a>
+      <span class="header-meta">Headlines &middot; Old vs. New</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:1rem;">
+      <span class="header-meta" id="clock">{{ now_str }}</span>
+      <a href="/" class="btn">&larr; Home</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Biggest <em>comparisons.</em></h1>
+    <p style="color:#6f6a63; margin:0;">Historical turning points on the left, live BBC News headlines on the right. Auto-refreshes every hour.</p>
+
+    <div class="status-bar">
+      <span>Last BBC update: <strong>{{ bbc.updated_str }}</strong> &middot; Next auto-refresh in ~{{ bbc.next_refresh_mins }} min</span>
+      <a href="/headlines?refresh=1" class="btn">Refresh BBC Now</a>
+    </div>
+
+    {% if bbc.error %}
+      <p style="color:#b34f32; font-size:0.9rem;">{{ bbc.error }}</p>
+    {% endif %}
+
+    {% for item in bbc.comparisons %}
+      <div class="compare-card">
+        <div class="col-old">
+          <div class="tag">Old &middot; {{ item.old_year }}</div>
+          <div class="card-title">{{ item.old_title }}</div>
+          <p class="card-summary">{{ item.old_summary }}</p>
+        </div>
+        <div class="col-new">
+          <div class="tag">New &middot; BBC News</div>
+          <div class="card-title"><a href="{{ item.new_url }}" target="_blank">{{ item.new_title }}</a></div>
+          <p class="card-summary">{{ item.new_summary }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </main>
+
+  <script>
+    // Keep the date and time live in the header
+    function updateClock() {
+      const now = new Date();
+      const opts = { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" };
+      document.getElementById("clock").textContent = now.toLocaleString(undefined, opts);
+    }
+    setInterval(updateClock, 30000);
+  </script>
+</body>
+</html>
