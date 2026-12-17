@@ -3,23 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo.jpg') }}" />
   <title>EPOCH — Archive of Comparisons</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    .version-badge {
-      font-size: 0.62rem;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 0.18rem 0.55rem;
-      line-height: 1.2;
-    }
     :root {
       --bg: #faf8f4;
       --surface: #ffffff;
@@ -61,13 +49,8 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
-    }
-
-    .brand-logo {
-      width: 2rem;
-      height: 2rem;
-      object-fit: contain;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
     .brand-name {
@@ -77,6 +60,18 @@
       text-transform: uppercase;
       color: var(--ink);
       text-decoration: none;
+    }
+
+    .version-badge {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      line-height: 1.2;
     }
 
     .header-meta {
@@ -89,7 +84,25 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 1.1rem;
+      gap: 1rem;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.44rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+      background: transparent;
     }
 
     .headlines-btn {
@@ -324,11 +337,66 @@
       color: #4a4640;
       margin: 0;
     }
+
+    /* First-time tutorial modal */
+    .tutorial-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 25, 24, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .tutorial-backdrop.open {
+      display: flex;
+    }
+
+    .tutorial-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.75rem 1.85rem;
+      box-shadow: 0 18px 40px rgba(26, 25, 24, 0.14);
+    }
+
+    .tutorial-card h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 2.1rem;
+      margin: 0.2rem 0 0.6rem;
+      line-height: 1.05;
+    }
+
+    .tutorial-card h2 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .tutorial-steps {
+      list-style: none;
+      padding: 0;
+      margin: 1.1rem 0 1.5rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .tutorial-steps li {
+      font-size: 0.88rem;
+      color: #3d3a36;
+      border-left: 2px solid var(--accent);
+      padding-left: 0.75rem;
+    }
   </style>
 </head>
 <body>
   <header>
-<div class="brand">
+    <div class="brand">
       <img src="/static/logo.jpg" alt="EPOCH logo" style="height: 28px; width: auto; border-radius: 4px;" />
       <a href="/" class="brand-name">EPOCH</a>
       <span class="version-badge">Alpha 0.0v</span>
@@ -336,6 +404,7 @@
     </div>
     <div class="header-right">
       <span class="header-meta" id="live-clock">{{ now_str }}</span>
+      <button type="button" class="ghost-btn" onclick="openTutorial()">Tutorial</button>
       <a href="/headlines" class="headlines-btn">Headlines</a>
     </div>
   </header>
@@ -353,7 +422,7 @@
           type="text"
           name="topic"
           value="{{ topic }}"
-          placeholder="Search a topic (e.g. space exploration, electric vehicles, AI)..."
+          placeholder="Type any topic to compare across time..."
           required
         />
         <button type="submit">Compare</button>
@@ -367,24 +436,24 @@
     <section class="overview-grid">
       <div class="era-box">
         <div class="era-label">Earlier Era</div>
-        <h3>{{ data.comparison.earlier_span }}</h3>
+        <h3>{{ data.comparison.earlier_span if data.comparison.earlier_span else "N/A" }}</h3>
         <ul>
           {% for title in data.comparison.earlier_highlights %}
             <li>{{ title }}</li>
           {% else %}
-            <li class="meta">No items found</li>
+            <li class="meta">N/A</li>
           {% endfor %}
         </ul>
       </div>
 
       <div class="era-box">
         <div class="era-label">Later Era</div>
-        <h3>{{ data.comparison.later_span }}</h3>
+        <h3>{{ data.comparison.later_span if data.comparison.later_span else "N/A" }}</h3>
         <ul>
           {% for title in data.comparison.later_highlights %}
             <li>{{ title }}</li>
           {% else %}
-            <li class="meta">No items found</li>
+            <li class="meta">N/A</li>
           {% endfor %}
         </ul>
       </div>
@@ -393,7 +462,7 @@
     <section>
       <div class="section-head">
         <h2 class="section-title">Similar Happenings Across Time</h2>
-        <span class="meta">Span: {{ data.comparison.year_range }}</span>
+        <span class="meta">Span: {{ data.comparison.year_range if data.comparison.year_range else "N/A" }}</span>
       </div>
 
       {% for pair in data.parallels %}
@@ -419,12 +488,46 @@
           </div>
         </div>
       {% else %}
-        <p class="meta">No paired happenings found for this topic yet—try another search term.</p>
+        <p class="meta">Enter a topic above to compare similar happenings across earlier and later moments in time.</p>
       {% endfor %}
     </section>
   </main>
 
+  <!-- First-Time Tutorial Modal -->
+  <div class="tutorial-backdrop" id="tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-card">
+      <div class="eyebrow" style="margin-bottom: 0.25rem;">First Visit Guide · Alpha 0.0v</div>
+      <h2 id="tutorial-title">Welcome to <em>EPOCH.</em></h2>
+      <p style="font-size: 0.9rem; color: var(--muted); margin: 0;">
+        This guide only shows on your first visit so you know how everything works:
+      </p>
+      <ul class="tutorial-steps">
+        <li><strong>1. Search any topic:</strong> Type a subject in the box and click <em>Compare</em> to match similar happenings across earlier and later eras.</li>
+        <li><strong>2. Check Earlier vs. Later:</strong> See how the earliest and latest dated moments line up side by side.</li>
+        <li><strong>3. Open Headlines:</strong> Click <em>Headlines</em> in the top bar for major Old-vs-New comparisons powered by hourly BBC News updates.</li>
+      </ul>
+      <button type="button" onclick="dismissTutorial()" style="width: 100%;">Got It, Let's Start</button>
+    </div>
+  </div>
+
   <script>
+    const TUTORIAL_KEY = "epoch_tutorial_seen_v0_0";
+
+    function openTutorial() {
+      document.getElementById("tutorial-modal").classList.add("open");
+    }
+
+    function dismissTutorial() {
+      localStorage.setItem(TUTORIAL_KEY, "true");
+      document.getElementById("tutorial-modal").classList.remove("open");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (!localStorage.getItem(TUTORIAL_KEY)) {
+        openTutorial();
+      }
+    });
+
     function updateClock() {
       const el = document.getElementById("live-clock");
       if (!el) return;

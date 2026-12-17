@@ -4,11 +4,31 @@ from collector import gather_and_compare, fetch_bbc_headlines
 
 app = Flask(__name__)
 
+EMPTY_DATA = {
+    "comparison": {
+        "topic": "",
+        "year_range": "N/A",
+        "earlier_span": "N/A",
+        "later_span": "N/A",
+        "earlier_highlights": [],
+        "later_highlights": [],
+    },
+    "parallels": [],
+}
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    topic = request.values.get("topic", "Space exploration").strip() or "Space exploration"
-    data = gather_and_compare(topic=topic, limit=14)
+    if request.method == "POST":
+        topic = request.form.get("topic", "").strip()
+    else:
+        topic = request.args.get("topic", "").strip()
+
+    if not topic:
+        data = EMPTY_DATA
+    else:
+        data = gather_and_compare(topic=topic, limit=14)
+
     now_str = datetime.now().strftime("%a, %b %d, %Y · %I:%M %p")
     return render_template("index.html", topic=topic, data=data, now_str=now_str)
 
