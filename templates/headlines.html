@@ -10,6 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <style>
+    .version-badge {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      line-height: 1.2;
+    }
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --ink: #1a1918;
+      --muted: #6f6a63;
+      --accent: #b34f32;
+      --border: #e7e2d9;
+    }
     :root {
       --bg: #faf8f4;
       --surface: #ffffff;
@@ -118,6 +137,10 @@
 <body>
   <header>
     <div class="brand">
+        <a href="/" class="brand-name">EPOCH</a>
+      <span class="version-badge">Alpha 0.0v</span>
+      <span class="header-meta">Archive of Comparisons</span>
+    </div>
       <img class="brand-logo" src="{{ url_for('static', filename='logo.jpg') }}" alt="" />
       <a class="brand-name" href="/">EPOCH</a>
       <span class="header-meta">Headlines &middot; Old vs. New</span>
