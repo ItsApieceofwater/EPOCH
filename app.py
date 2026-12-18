@@ -17,24 +17,66 @@ EMPTY_DATA = {
 }
 
 
+# Cross-topic "What Happened Next" events (different topics, real historical ripples)
+CROSS_TOPIC_RIPPLES = [
+    (1900, 1929, "1920s", "Radio broadcasting went mainstream", "People started hearing global news live in their living rooms", "https://en.wikipedia.org/wiki/History_of_radio"),
+    (1930, 1954, "1945", "The United Nations was founded", "Countries built new international rules to prevent another world war", "https://en.wikipedia.org/wiki/United_Nations"),
+    (1955, 1969, "1964", "The Civil Rights Act passed in the U.S.", "Major social movements reshaped public life and equal rights laws", "https://en.wikipedia.org/wiki/Civil_Rights_Act_of_1964"),
+    (1970, 1989, "1971", "The first microprocessor launched", "Computers started shrinking from whole rooms down to desktops", "https://en.wikipedia.org/wiki/Intel_4004"),
+    (1990, 2006, "1991", "The World Wide Web went public", "Daily communication, shopping, and learning moved online", "https://en.wikipedia.org/wiki/World_Wide_Web"),
+    (2007, 2015, "2007", "Smartphones went mainstream", "Cameras, maps, music, and the internet merged into one pocket device", "https://en.wikipedia.org/wiki/IPhone"),
+    (2016, 2026, "2022", "Generative AI tools went public", "Writing, coding, art, and everyday search shifted almost overnight", "https://en.wikipedia.org/wiki/ChatGPT"),
+]
+
+
+def _extract_year(val):
+    """Safely pull a 4-digit year integer from a string/int."""
+    digits = "".join(ch for ch in str(val) if ch.isdigit())
+    return int(digits[:4]) if len(digits) >= 4 else None
+
+
 def build_ripple_chains(data):
-    """Turn comparison pairs into 'what happens after' ripple chains."""
+    """Turn comparison pairs into cross-topic 'what happens next' ripple chains."""
     chains = []
+    used_effects = set()
+
     for pair in data.get("parallels", [])[:5]:
         earlier = pair.get("earlier", {})
         later = pair.get("later", {})
-        themes = pair.get("shared_themes", [])
-        theme_label = ", ".join(themes[:2]) if themes else "related shift"
+        trigger_year = _extract_year(earlier.get("year"))
 
-        chains.append({
-            "trigger_year": earlier.get("year", "N/A"),
-            "trigger_title": earlier.get("title", "Unknown event"),
-            "trigger_url": earlier.get("url", "#"),
-            "effect_year": later.get("year", "N/A"),
-            "effect_title": later.get("title", "Later development"),
-            "effect_url": later.get("url", "#"),
-            "bridge": f"Followed by a shift in {theme_label}",
-        })
+        # Find a cross-topic event that happened shortly after the trigger year
+        effect = None
+        if trigger_year is not None:
+            for start, end, e_year, e_title, e_bridge, e_url in CROSS_TOPIC_RIPPLES:
+                if start <= trigger_year <= end and e_title not in used_effects:
+                    used_effects.add(e_title)
+                    effect = (e_year, e_title, e_bridge, e_url)
+                    break
+
+        if effect:
+            e_year, e_title, e_bridge, e_url = effect
+            chains.append({
+                "trigger_year": earlier.get("year", "N/A"),
+                "trigger_title": earlier.get("title", "Unknown event"),
+                "trigger_url": earlier.get("url", "#"),
+                "effect_year": e_year,
+                "effect_title": e_title,
+                "effect_url": e_url,
+                "bridge": f"Around the same era → {e_bridge}",
+            })
+        else:
+            # Fallback to the later event from the comparison if no cross-topic match is left
+            chains.append({
+                "trigger_year": earlier.get("year", "N/A"),
+                "trigger_title": earlier.get("title", "Unknown event"),
+                "trigger_url": earlier.get("url", "#"),
+                "effect_year": later.get("year", "N/A"),
+                "effect_title": later.get("title", "Later development"),
+                "effect_url": later.get("url", "#"),
+                "bridge": "Meanwhile, later in history",
+            })
+
     return chains
 
 
