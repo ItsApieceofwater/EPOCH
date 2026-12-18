@@ -148,6 +148,11 @@ def gather_and_compare(topic: str, limit: int = 14) -> dict:
     try:
         pages = search_wikipedia_with_extracts(topic, limit=limit)
     except requests.exceptions.RequestException as e:
+        err_msg = str(e)
+    if "429" in err_msg or "Too Many Requests" in err_msg:
+        msg = "Wait a moment and try again."
+    else:
+        msg = "Could not load results right now. Please try again."
         return {
             "comparison": {
                 "topic": topic,
