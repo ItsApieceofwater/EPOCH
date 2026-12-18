@@ -615,6 +615,38 @@
         <p class="meta">Enter a topic above to compare similar happenings across earlier and later moments in time.</p>
       {% endfor %}
     </section>
+<section class="ripple-section">
+      <div class="section-head">
+        <h2 class="section-title">What Happened Next</h2>
+        <span class="meta">Cause &amp; ripple effect across time</span>
+      </div>
+
+      {% if ripples %}
+        <div class="ripple-list">
+          {% for r in ripples %}
+            <div class="ripple-card">
+              <div>
+                <div class="ripple-node-label">When this happened · {{ r.trigger_year }}</div>
+                <a class="ripple-node-title" href="{{ r.trigger_url }}" target="_blank">{{ r.trigger_title }}</a>
+              </div>
+
+              <div class="ripple-arrow">
+                <span class="arrow-symbol">&rarr;</span>
+                <span>{{ r.bridge }}</span>
+              </div>
+
+              <div>
+                <div class="ripple-node-label">Then this followed · {{ r.effect_year }}</div>
+                <a class="ripple-node-title" href="{{ r.effect_url }}" target="_blank">{{ r.effect_title }}</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="meta">Search a topic or click a bottom tab to trace what happened next.</p>
+      {% endif %}
+    </section>
+  
   </main>
   <!-- Bottom Topic Tabs (Google Sheets style) -->
   <nav class="topic-bar" aria-label="Quick topic tabs">
