@@ -16,6 +16,7 @@ EMPTY_DATA = {
     "parallels": [],
 }
 
+
 def build_ripple_chains(data):
     """Turn comparison pairs into 'what happens after' ripple chains."""
     chains = []
@@ -39,7 +40,6 @@ def build_ripple_chains(data):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
-    
     if request.method == "POST":
         topic = request.form.get("topic", "").strip()
     else:
@@ -57,35 +57,6 @@ def index():
         topic=topic,
         data=data,
         ripples=ripples,
-        now_str=now_str,
-    )
-
-
-
-@app.route("/", methods=["GET", "POST"])
-def index():
-    if request.method == "POST":
-        topic = request.form.get("topic", "").strip()
-    else:
-        topic = request.args.get("topic", "").strip()
-
-    if not topic:
-        data = EMPTY_DATA
-    else:
-        data = gather_and_compare(topic=topic, limit=14)
-
-    now_str = datetime.now().strftime("%a, %b %d, %Y · %I:%M %p")
-    return render_template("index.html", topic=topic, data=data, now_str=now_str)
-
-
-    ripples = build_ripple_chains(data) if topic else []
-
-    now_str = datetime.now().strftime("%a, %b %d, %Y · %I:%M %p")
-    return render_template(
-        "index.html",
-        topic=topic,
-        data=data,
-        ripples=ripples,   # <-- AND ADD THIS LINE HERE
         now_str=now_str,
     )
 
