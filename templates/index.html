@@ -699,18 +699,6 @@
       {% endif %}
     </section>
 
-  <!-- Bottom Topic Tabs (Google Sheets style) -->
-  <nav class="topic-bar" aria-label="Quick topic tabs">
-    <span class="topic-bar-label">Quick Jump</span>
-    {% set quick_topics = ["Space", "AI", "Music", "Printing", "Aviation", "Medicine", "Internet"] %}
-    {% for t in quick_topics %}
-      <a
-        href="/?topic={{ t | urlencode }}"
-        class="topic-tab {% if topic and topic.lower() == t.lower() %}active{% endif %}"
-      >{{ t }}</a>
-    {% endfor %}
-  </nav>
-
     <!-- Bottom right Support Project E links -->
     <div class="support-group" aria-label="Support Project E">
       <span class="support-label">Support Project E:</span>
