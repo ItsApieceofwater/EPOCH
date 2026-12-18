@@ -82,6 +82,7 @@ def build_ripple_chains(data):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+   
     if request.method == "POST":
         topic = request.form.get("topic", "").strip()
     else:
@@ -101,7 +102,15 @@ def index():
         ripples=ripples,
         now_str=now_str,
     )
-
+def _clean_highlights(items):
+    cleaned = []
+    for item in items or []:
+        text = str(item)
+        if "429" in text or "Too Many Requests" in text or "en.wikipedia.org/w/api.php" in text:
+            cleaned.append("Wait a moment and try again.")
+        else:
+            cleaned.append(text)
+    return cleaned
 
 @app.route("/headlines")
 def headlines():
