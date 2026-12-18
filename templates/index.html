@@ -100,6 +100,50 @@
       overflow-x: auto;
       z-index: 20;
     }
+    /* Bottom right Support Project E bar */
+    .support-group {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-left: 0.9rem;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .support-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .support-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .support-icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .support-icon-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
 
 
     .topic-bar-label {
