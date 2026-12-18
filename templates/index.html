@@ -84,13 +84,21 @@
     }
 
     /* Google Sheets-style bottom topic tab bar */
-      .topic-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  overflow-x: auto;
-  width: 100%;
-}
+    .topic-bar {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      z-index: 10;
+      width: 100%;
+    }
 
 
     .support-label {
